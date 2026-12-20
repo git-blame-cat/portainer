@@ -3,9 +3,9 @@ import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { useUsers } from '@/portainer/users/queries';
+import { useUserMembership, useUsers } from '@/portainer/users/queries';
 import { AuthenticationMethod } from '@/react/portainer/settings/types';
-import { useSettings } from '@/react/portainer/settings/queries';
+import { usePublicSettings } from '@/react/portainer/settings/queries';
 import { notifySuccess } from '@/portainer/services/notifications';
 import {
   mutationOptions,
@@ -33,18 +33,31 @@ const store = createPersistedStore('users');
 export function UsersDatatable() {
   const { t } = useTranslation();
   const removeMutation = useRemoveMutation();
-  const { isPureAdmin } = useCurrentUser();
+  const { user: currentUser, isPureAdmin } = useCurrentUser();
   const usersQuery = useUsers(isPureAdmin);
-  const membershipsQuery = useTeamMemberships();
-  const settingsQuery = useSettings();
+  const leadsTeamQuery = useUserMembership(currentUser.Id, {
+    enabled: !isPureAdmin,
+    select: (memberships) =>
+      memberships.some((membership) => membership.Role === TeamRole.Leader),
+  });
+  const canListMemberships = isPureAdmin || !!leadsTeamQuery.data;
+  const membershipsQuery = useTeamMemberships(undefined, {
+    enabled: canListMemberships,
+  });
+  const settingsQuery = usePublicSettings();
   const tableState = useTableState(store, 'users');
 
   const dataset: Array<DecoratedUser> | null = useMemo(() => {
-    if (!usersQuery.data || !membershipsQuery.data || !settingsQuery.data) {
+    const memberships = canListMemberships ? membershipsQuery.data : [];
+
+    if (
+      !usersQuery.data ||
+      !memberships ||
+      !settingsQuery.data ||
+      leadsTeamQuery.isInitialLoading
+    ) {
       return null;
     }
-
-    const memberships = membershipsQuery.data;
 
     return usersQuery.data.map((user) => {
       const teamMembership = memberships.find(
@@ -61,7 +74,13 @@ export function UsersDatatable() {
         ),
       };
     });
-  }, [membershipsQuery.data, settingsQuery.data, usersQuery.data]);
+  }, [
+    canListMemberships,
+    leadsTeamQuery.isInitialLoading,
+    membershipsQuery.data,
+    settingsQuery.data,
+    usersQuery.data,
+  ]);
 
   return (
     <Datatable
@@ -71,25 +90,28 @@ export function UsersDatatable() {
       title={t('users.title')}
       titleIcon={UserIcon}
       settingsManager={tableState}
+      disableSelect={!isPureAdmin}
       isRowSelectable={(row) => row.original.Id !== 1}
-      renderTableActions={(selectedUsers) => (
-        <DeleteButton
-          disabled={selectedUsers.length === 0}
-          confirmMessage={t('users.remove_confirm')}
-          onConfirmed={() =>
-            removeMutation.mutate(
-              selectedUsers.map((i) => i.Id),
-              {
-                onSuccess: () => {
-                  notifySuccess(t('users.remove_success'), '');
-                },
-              }
-            )
-          }
-          data-cy="remove-users-button"
-          isLoading={removeMutation.isLoading}
-        />
-      )}
+      renderTableActions={(selectedUsers) =>
+        isPureAdmin && (
+          <DeleteButton
+            disabled={selectedUsers.length === 0}
+            confirmMessage={t('users.remove_confirm')}
+            onConfirmed={() =>
+              removeMutation.mutate(
+                selectedUsers.map((i) => i.Id),
+                {
+                  onSuccess: () => {
+                    notifySuccess(t('users.remove_success'), '');
+                  },
+                }
+              )
+            }
+            data-cy="remove-users-button"
+            isLoading={removeMutation.isLoading}
+          />
+        )
+      }
       data-cy="users-datatable"
     />
   );

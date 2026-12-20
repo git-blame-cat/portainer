@@ -8,11 +8,12 @@ import { Button, LoadingButton } from '@@/buttons';
 import { FormControl } from '@@/form-components/FormControl';
 import { Input } from '@@/form-components/Input';
 import { Modal } from '@@/modals/Modal';
-import { Alert } from '@@/Alert';
 
 interface FormValues {
   license: string;
 }
+
+const GET_LICENSE_URL = 'https://portainer.io/get-started';
 
 const initialValues: FormValues = {
   license: '',
@@ -21,13 +22,9 @@ const initialValues: FormValues = {
 export function UploadLicenseDialog({
   onDismiss,
   goToLoading,
-  goToGetLicense,
-  isGetLicenseSubmitted,
 }: {
   onDismiss: () => void;
   goToLoading: () => void;
-  goToGetLicense: () => void;
-  isGetLicenseSubmitted: boolean;
 }) {
   const upgradeMutation = useUpgradeEditionMutation();
 
@@ -45,17 +42,9 @@ export function UploadLicenseDialog({
         {({ errors }) => (
           <Form noValidate>
             <Modal.Body>
-              {!isGetLicenseSubmitted ? (
-                <p className="font-semibold text-gray-7">
-                  请在下方输入 Portainer 许可证
-                </p>
-              ) : (
-                <div className="mb-4">
-                  <Alert color="success" title="许可证已成功发送">
-                    请查收邮件，并将许可证复制到下方字段以升级 Portainer。
-                  </Alert>
-                </div>
-              )}
+              <p className="font-semibold text-gray-7">
+                请在下方输入 Portainer 许可证
+              </p>
 
               <FormControl
                 label="许可证"
@@ -69,11 +58,16 @@ export function UploadLicenseDialog({
             <Modal.Footer>
               <div className="flex w-full gap-2 [&>*]:w-1/2">
                 <Button
+                  as="a"
                   color="default"
                   data-cy="get-license-button"
                   size="medium"
                   className="w-full"
-                  onClick={goToGetLicense}
+                  props={{
+                    href: GET_LICENSE_URL,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                  }}
                 >
                   获取许可证
                 </Button>

@@ -83,19 +83,22 @@ export function ListView() {
   const summaryTotal = summaryQuery.data
     ? Object.values(summaryQuery.data).reduce((a, b) => a + b, 0)
     : 0;
+  const summaryFailed = summaryQuery.isError && !summaryQuery.data;
 
   return (
     <>
       <PageHeader title="GitOps 工作流" breadcrumbs="GitOps 工作流" reload />
       <div className="mx-4 mb-4 space-y-4">
-        <StatusSummaryBar
-          total={summaryTotal}
-          segments={statusSegments}
-          value={tableState.status}
-          onChange={tableState.setStatus}
-          radioGroupName="workflows-status"
-          isLoading={summaryQuery.isLoading}
-        />
+        {!summaryFailed && (
+          <StatusSummaryBar
+            total={summaryTotal}
+            segments={statusSegments}
+            value={tableState.status}
+            onChange={tableState.setStatus}
+            radioGroupName="workflows-status"
+            isLoading={summaryQuery.isLoading}
+          />
+        )}
         <SortableList
           tableState={tableState}
           sortOptions={SORT_OPTIONS}

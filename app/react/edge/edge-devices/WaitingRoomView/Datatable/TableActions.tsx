@@ -117,16 +117,6 @@ export function TableActions({
   }
 
   async function handleRemoveDevice(devices: Environment[]) {
-    removeMutation.mutate(
-      devices.map((d) => ({ id: d.Id, name: d.Name })),
-      {
-        onSuccess() {
-          notifySuccess(
-            t('common.success'),
-            t('edge.devices.notifications.hidden')
-          );
-        },
-      }
-    );
+    removeMutation.mutate(devices.map((d) => ({ id: d.Id, name: d.Name })));
   }
 }

@@ -1636,5 +1636,10 @@
   "Unauthorized": "未授权",
   "Invalid username": "用户名无效",
   "Invalid password": "密码无效",
-  "Authentication failed": "身份验证失败"
+  "Authentication failed": "身份验证失败",
+  "Unable to download backup": "无法下载备份",
+  "Namespace created, but its ingress controllers could not be updated": "命名空间已创建，但无法更新入口控制器",
+  "Namespace created, but registry access could not be granted": "命名空间已创建，但未能授予镜像仓库访问权限",
+  "Unable to delete environment(s)": "无法删除环境",
+  "Unable to delete environment": "无法删除环境"
 }

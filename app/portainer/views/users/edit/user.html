@@ -20,7 +20,8 @@
                 label-class="'col-sm-3 col-lg-2 control-label text-left'"
                 checked="formValues.Administrator"
                 label="'管理员'"
-                tooltip="'管理员可以管理 Portainer 设置，并完全控制所有已定义的环境及其资源。'"
+                tooltip="isLastAdmin ? '这是唯一的管理员。请先指定其他管理员，再移除此角色。' : '管理员可以管理 Portainer 设置，并完全控制所有已定义的环境及其资源。'"
+                disabled="isLastAdmin"
                 on-change="(handleAdministratorChange)"
               ></por-switch-field>
             </div>

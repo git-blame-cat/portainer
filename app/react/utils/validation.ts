@@ -10,7 +10,6 @@ import { string } from 'yup';
  * - s (seconds)
  * - m (minutes)
  * - h (hours)
- * - d (days)
  *
  * Examples of valid durations:
  * - "300s"
@@ -18,8 +17,6 @@ import { string } from 'yup';
  * - "1h30m"
  * - "2h45m30s"
  * - "1.5h"
- * - "7d"
- * - "2d12h"
  *
  * @param allowEmpty - Whether to allow empty strings (default: true)
  * @returns Yup string schema with duration validation
@@ -27,12 +24,12 @@ import { string } from 'yup';
 export function durationValidation(allowEmpty = true) {
   // Regex pattern that matches duration format
   // Allows: number (with optional decimal) + unit, can be chained
-  // Units: ns, us, µs, ms, s, m, h, d
-  const durationRegex = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h|d))+$/;
+  // Units: ns, us, µs, ms, s, m, h
+  const durationRegex = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/;
 
   return string().test(
     'duration',
-    '时长格式无效，请使用 5m、1h30m、7d 或 300s 等格式',
+    '时长格式无效，请使用 5m、1h30m 或 300s 等格式',
     (value) => {
       // Empty string is valid if allowed
       if (allowEmpty && (!value || value.trim() === '')) {

@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios, { parseAxiosError } from '@/portainer/services/axios/axios';
 import { withError } from '@/react-tools/react-query';
 import { notifyError, notifySuccess } from '@/portainer/services/notifications';
-import { pluralize } from '@/portainer/helpers/strings';
 
 import { buildUrl } from '../environment.service/utils';
 import { EnvironmentId } from '../types';
@@ -20,7 +19,8 @@ export function useDeleteEnvironmentsMutation() {
     ) => {
       const resp = await deleteEnvironments(environments);
 
-      if (resp === null) {
+      // a 204 has an empty body, which axios gives as ''
+      if (!resp) {
         return { deleted: environments, errors: [] };
       }
 
@@ -37,12 +37,12 @@ export function useDeleteEnvironmentsMutation() {
         queryClient.invalidateQueries(['environments']);
         // show an error message for each env that failed to delete
         errors.forEach((e) => {
-          notifyError(`Failed to remove environment ${e.name}`, undefined);
+          notifyError(`无法移除环境 ${e.name}`, undefined);
         });
         // show one summary message for all successful deletes
         if (deleted.length) {
           notifySuccess(
-            `${pluralize(deleted.length, 'Environment')} successfully removed`,
+            `已移除 ${deleted.length} 个环境`,
             deleted.map((d) => d.name).join(', ')
           );
         }

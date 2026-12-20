@@ -1,7 +1,6 @@
 import { useStore } from 'zustand';
 import { useTranslation } from 'react-i18next';
 
-import { notifySuccess } from '@/portainer/services/notifications';
 import { environmentStore } from '@/react/hooks/current-environment-store';
 
 import { PageHeader } from '@@/PageHeader';
@@ -47,15 +46,7 @@ export function ListView() {
         id: e.Id,
         deleteCluster: false,
         name: e.Name,
-      })),
-      {
-        onSuccess() {
-          notifySuccess(
-            t('environments.remove_success'),
-            environmentsToDelete.map((e) => e.Name).join(', ')
-          );
-        },
-      }
+      }))
     );
   }
 }

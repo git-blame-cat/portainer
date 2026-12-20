@@ -1,14 +1,14 @@
 # Portainer CE 简体中文版本
 
-本仓库的 `main` 分支基于官方 Portainer CE `2.45.3`，加入简体中文语言包和语言切换入口。后端继续直接使用官方 Portainer CE 镜像，仅替换由本仓库源码构建的前端 `/public` 资源。
+本仓库的 `main` 分支基于官方 Portainer CE `2.45.6`，加入简体中文语言包和语言切换入口。后端继续直接使用官方 Portainer CE 镜像，仅替换由本仓库源码构建的前端 `/public` 资源。
 
 ## 镜像
 
 推送到 `main` 后，GitHub Actions 会自动构建并发布以下多架构镜像：
 
 ```text
-ghcr.io/zzw6776/portainer-ce-zh:2.45.3
-ghcr.io/zzw6776/portainer-ce-zh:latest
+ghcr.io/git-blame-cat/portainer-ce-zh:2.45.6
+ghcr.io/git-blame-cat/portainer-ce-zh:latest
 ```
 
 ## 运行
@@ -20,7 +20,7 @@ docker run -d \
   -p 9000:9000 \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v portainer_data:/data \
-  ghcr.io/zzw6776/portainer-ce-zh:2.45.3
+  ghcr.io/git-blame-cat/portainer-ce-zh:2.45.6
 ```
 
 已有官方 Portainer 容器升级到此镜像时，继续挂载原来的 `/data` 数据卷即可。切换镜像前仍应备份该数据卷。
